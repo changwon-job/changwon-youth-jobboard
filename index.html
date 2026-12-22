@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>창원 청년 잡보드</title>
+<meta name="claude:search" content="창원·경남 지역 채용공고와 청년정책을 한곳에 모아 매일 새로 보여 주는 청년용 일자리 게시판으로, 비공식 시범 운영 페이지입니다. 지역·분야로 거르고 검색하며, 마감이 가까운 공고를 D-day로 먼저 보여 줍니다. 파란 머리 띠 아래 카드 목록이 이어지는 잡보드, 채용 게시판 형태입니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1424);--ink:light-dark(#121826,#e9eef8);--mut:light-dark(#566074,#9aa6bd);--line:light-dark(#e3e8f1,#243049);--card:light-dark(#f4f7fc,#141e33);--blue:#1f4bd8;--blue2:light-dark(#e6edff,#1b2a52);--hot:#ff5a3c;--hot2:light-dark(#fff0ec,#3a1d18);--ok:light-dark(#0b7a53,#4fd1a1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+a{color:inherit}
+button,input{font:inherit}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--blue);color:#fff;padding:28px 0 30px}
+header .top{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between}
+header h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0;font-weight:900;letter-spacing:-.02em}
+header p{margin:10px 0 0;font-size:17px;color:#dfe7ff;max-width:60ch}
+header .unoff{font-size:14px;margin-top:6px;color:#fff;opacity:.9}
+.proto{font-size:13px;background:rgba(255,255,255,.16);border-radius:999px;padding:4px 12px;color:#fff}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:22px}
+.stat{background:rgba(255,255,255,.12);border-radius:14px;padding:14px 16px}
+.stat b{display:block;font-size:clamp(28px,4.4vw,40px);line-height:1.1;font-weight:900}
+.stat span{font-size:14px;color:#dfe7ff}
+.stat.hot{background:#fff;color:var(--blue)}.stat.hot b{color:var(--hot)}.stat.hot span{color:#3b4a6b}
+</style>
+<header>
+  <div class="wrap">
+    <div class="top"><h1>창원 청년 잡보드</h1><span class="proto"><b>비공식 시범 운영</b> · <span id="upd">불러오는 중…</span></span></div>
+    <p>창원·경남 채용공고와 청년정책을 매일 아침 한곳에 모았어요. 청년인턴·공공기관·공무원 공고도 놓치지 마세요.</p>
+    <p class="unoff">이 페이지는 공공기관의 공식 사이트가 아닌 비공식 시범 운영 페이지입니다.</p>
+    <div class="stats">
+      <div class="stat"><b id="nOpen">0</b><span>접수 중·예정 공고</span></div>
+      <div class="stat hot"><b id="nSoon">0</b><span>7일 안에 마감</span></div>
+      <div class="stat"><b id="nPol">0</b><span>청년정책·지원</span></div>
+    </div>
+  </div>
+</header>
+
+<style>
+.soon{padding-top:22px;padding-bottom:6px}
+.soon h2,.list h2{font-size:22px;margin:0 0 12px;font-weight:900}
+.rail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+.rail a{flex:0 0 min(78vw,270px);scroll-snap-align:start;text-decoration:none;background:var(--hot2);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.rail .dd{align-self:flex-start;background:var(--hot);color:#fff;font-weight:900;border-radius:8px;padding:2px 10px;font-size:15px}
+.rail .t{font-weight:700;line-height:1.35}
+.rail .o{font-size:14px;color:var(--mut)}
+</style>
+<section class="soon wrap" aria-labelledby="soonH">
+  <h2 id="soonH">곧 마감돼요</h2>
+  <div class="rail" id="rail"></div>
+</section>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 0}
+.tabs{display:flex;gap:8px;margin-bottom:10px}
+.tab{min-height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--card);color:var(--ink);font-weight:700;cursor:pointer}
+.tab[aria-selected=true]{background:var(--blue);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#q{flex:1 1 220px;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:12px;padding:0 14px;background:var(--bg);color:var(--ink)}
+.chip{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font-size:15px}
+.chip[aria-pressed=true]{background:var(--blue2);border-color:var(--blue);color:light-dark(#1f4bd8,#c9d6ff);font-weight:700}
+.lab{font-size:14px;color:var(--mut);font-weight:700;margin-right:2px}
+.tog{display:flex;align-items:center;gap:6px;font-size:15px;color:var(--mut);min-height:40px;cursor:pointer}
+.tog input{width:20px;height:20px;accent-color:var(--blue)}
+</style>
+<div class="bar">
+  <div class="wrap">
+    <div class="tabs" role="tablist">
+      <button class="tab" id="tabJobs" role="tab" aria-selected="true">채용공고</button>
+      <button class="tab" id="tabPol" role="tab" aria-selected="false">청년정책·지원</button>
+    </div>
+    <div class="row">
+      <input id="q" type="search" placeholder="기관명, 직무, 지역으로 검색" aria-label="검색">
+    </div>
+    <div class="row" id="filters" style="margin-top:8px">
+      <span id="regionChips" class="row"></span>
+      <span id="typeChips" class="row"></span>
+      <label class="tog"><input type="checkbox" id="showDone"> 결과 공고도 보기</label>
+    </div>
+  </div>
+</div>
+
+<style>
+.list{padding-top:20px;padding-bottom:8px}
+.meta{font-size:14px;color:var(--mut);margin:-6px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px}
+.card{background:var(--card);border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:8px}
+.card .tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:13px;border-radius:6px;padding:1px 8px;background:var(--bg);color:var(--mut);border:1px solid var(--line)}
+.tag.cw{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
+.tag.dd{background:var(--hot);border-color:var(--hot);color:#fff;font-weight:700}
+.tag.done{background:transparent;color:var(--mut)}
+.tag.plan{color:var(--ok);border-color:currentColor;font-weight:700}
+.card h3{margin:0;font-size:17px;line-height:1.4}
+.card .o{font-size:15px;color:var(--mut)}
+.card .when{font-size:15px;font-weight:500}
+.card .src{margin-top:auto;font-size:14px;color:light-dark(#1f4bd8,#9fb6ff);text-decoration:none;font-weight:700;min-height:32px;display:inline-flex;align-items:center}
+.card .src:hover{text-decoration:underline}
+.card dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:15px}
+.card dt{color:var(--mut)}.card dd{margin:0}
+.empty{padding:30px;text-align:center;color:var(--mut);background:var(--card);border-radius:16px}
+</style>
+<main class="list wrap">
+  <h2 id="listH">채용공고</h2>
+  <p class="meta" id="count"></p>
+  <div class="grid" id="list"><p class="empty">공고를 불러오는 중이에요…</p></div>
+</main>
+
+<style>
+footer{border-top:1px solid var(--line);margin-top:28px;padding:22px 0 40px;color:var(--mut);font-size:14px}
+footer h2{font-size:16px;color:var(--ink);margin:0 0 8px}
+footer .note{background:var(--hot2);color:var(--ink);border-radius:12px;padding:12px 14px;margin-bottom:16px;font-size:15px}
+footer ul{margin:0;padding-left:18px;columns:2 260px}
+</style>
+<footer>
+  <div class="wrap">
+    <p class="note"><b>꼭 확인하세요.</b> AI가 여러 사이트에서 자동으로 모은 정보라 빠지거나 틀린 내용이 있을 수 있어요. 지원·신청 전에는 반드시 기관의 원문 공고를 확인하세요. 신청 방법이 궁금하면 공고를 낸 기관이나 가까운 고용센터에 문의하세요.</p>
+    <h2>정보를 모으는 곳</h2>
+    <ul id="srcList"></ul>
+    <p style="margin-top:14px">평일 아침 자동 수집한 공고·정책으로 매일 새로 채워져요. 마감이 지난 공고는 자동으로 빠집니다.</p>
+    <p>비공식 시범 운영 페이지이며, 공공기관의 공식 입장이나 안내를 대신하지 않습니다.</p>
+  </div>
+</footer>
+
+<script>
+{
+let S = {}, J = [], P = [];
+const $ = id => document.getElementById(id);
+const srcU = x => (S[x.src]||{}).url || x.url || '#';
+const srcN = x => (S[x.src]||{}).name || '원문';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const now = new Date(); const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+const day = s => { const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d); };
+const diff = s => Math.round((day(s) - today) / 864e5);
+const md = s => { const d = day(s); return `${d.getMonth()+1}.${d.getDate()}.`; };
+const status = x => {
+  if (x.done) return {open:false, label:"결과 공고", cls:"done"};
+  if (x.s && diff(x.s) > 0) return {open:true, label:`${md(x.s)} 접수 시작`, cls:"plan", soonish:false};
+  if (x.e) { const n = diff(x.e); if (n < 0) return {open:false, label:"마감", cls:"done"};
+    return {open:true, label: n === 0 ? "오늘 마감" : `D-${n}`, cls: n <= 7 ? "dd" : "", n}; }
+  return {open:true, label:"상시", cls:""};
+};
+
+const st = { tab:"jobs", q:"", region:"전체", type:"전체", done:false };
+try { Object.assign(st, JSON.parse(localStorage.getItem("cwjb") || "{}")); } catch (e) {}
+const save = () => { try { localStorage.setItem("cwjb", JSON.stringify(st)); } catch (e) {} };
+
+const chips = (el, key, opts) => {
+  el.innerHTML = `<span class="lab">${key==="region"?"지역":"분야"}</span>` + opts.map(o => `<button class="chip" data-k="${key}" data-v="${esc(o)}" aria-pressed="${st[key]===o}">${esc(o)}</button>`).join("");
+};
+
+const jobCard = x => { const s = status(x);
+  const when = x.done ? "" : `<div class="when">${x.s ? `접수 ${md(x.s)} ~ ` : "마감 "}${x.e ? md(x.e) : ""}</div>`;
+  return `<article class="card"><div class="tags">${x.r==="창원"?'<span class="tag cw">창원</span>':`<span class="tag">${esc(x.r)}</span>`}<span class="tag">${esc(x.k)}</span>${s.label?`<span class="tag ${s.cls}">${esc(s.label)}</span>`:""}</div>
+  <h3>${esc(x.t)}</h3><div class="o">${esc(x.o)} · ${esc(x.w)}</div>${when}
+  <a class="src" href="${esc(srcU(x))}" target="_blank" rel="noopener">${esc(srcN(x))}에서 원문 보기 →</a></article>`; };
+
+const polCard = x => { const s = status(x);
+  return `<article class="card"><div class="tags">${x.r==="창원"?'<span class="tag cw">창원</span>':`<span class="tag">${esc(x.r)}</span>`}<span class="tag">${esc(x.tag)}</span><span class="tag ${s.cls}">${esc(s.label)}</span></div>
+  <h3>${esc(x.t)}</h3><dl><dt>대상</dt><dd>${esc(x.who)}</dd><dt>지원</dt><dd>${esc(x.what)}</dd><dt>신청</dt><dd>${esc(x.how)}</dd><dt>기간</dt><dd>${x.e?(x.s?md(x.s)+" ~ ":"")+md(x.e)+"까지":"공고문 확인"}</dd></dl>
+  <a class="src" href="${esc(srcU(x))}" target="_blank" rel="noopener">${esc(srcN(x))} 바로가기 →</a></article>`; };
+
+const match = (x, keys) => { const q = st.q.trim().toLowerCase(); return !q || keys.some(k => String(x[k]||"").toLowerCase().includes(q)); };
+const byDeadline = (a,b) => (a.e||"9999").localeCompare(b.e||"9999");
+
+let rows = [];
+const render = () => {
+  $("tabJobs").setAttribute("aria-selected", st.tab==="jobs"); $("tabPol").setAttribute("aria-selected", st.tab==="pol");
+  $("q").value = st.q; $("showDone").checked = st.done;
+  chips($("regionChips"), "region", ["전체","창원","경남","전국"]);
+  $("typeChips").style.display = st.tab==="jobs" ? "" : "none";
+  $("showDone").parentElement.style.display = st.tab==="jobs" ? "" : "none";
+  chips($("typeChips"), "type", ["전체","공무원","공공기관","지자체·출연"]);
+  let html, n;
+  if (st.tab === "jobs") {
+    const L = J.filter(x => (st.done || status(x).open) && (st.region==="전체"||x.r===st.region) && (st.type==="전체"||x.k===st.type) && match(x,["t","o","w"]))
+               .sort((a,b) => (a.done?1:0)-(b.done?1:0) || (a.r==="창원"?0:1)-(b.r==="창원"?0:1) || byDeadline(a,b));
+    n = L.length; html = L.map(jobCard).join("");
+    rows = L.map(x => ({구분:"채용", 제목:x.t, 기관:x.o, 근무지:x.w, 마감:x.e||"", 상태:status(x).label, 원문:srcU(x)}));
+    $("listH").textContent = "채용공고";
+    $("count").textContent = `${n}건 · 창원 공고를 먼저, 그다음 마감이 가까운 순서로 보여 줘요`;
+  } else {
+    const L = P.filter(x => status(x).open && (st.region==="전체"||x.r===st.region) && match(x,["t","who","what","tag"])).sort(byDeadline);
+    n = L.length; html = L.map(polCard).join("");
+    rows = L.map(x => ({구분:"정책", 제목:x.t, 대상:x.who, 지원:x.what, 신청:x.how, 마감:x.e, 바로가기:srcU(x)}));
+    $("listH").textContent = "청년정책·지원";
+    $("count").textContent = `${n}건 · 마감이 가까운 순서`;
+  }
+  $("list").innerHTML = html || '<p class="empty">조건에 맞는 항목이 없어요. 검색어나 지역을 바꿔 보세요.</p>';
+  save();
+};
+
+const boot = d => {
+  S = d.sources || {}; J = d.jobs || []; P = d.policies || [];
+  $("upd").textContent = d.updated_label ? `${d.updated_label} 업데이트` : "";
+// header figures + soon rail
+  const openJobs = J.filter(x => status(x).open);
+  const soon = [...openJobs, ...P.filter(x => status(x).open)].filter(x => { const s = status(x); return s.n !== undefined && s.n <= 7; }).sort(byDeadline);
+  $("nOpen").textContent = openJobs.length;
+  $("nSoon").textContent = soon.length;
+  $("nPol").textContent = P.filter(x => status(x).open).length;
+  $("rail").innerHTML = soon.length ? soon.map(x => `<a href="${esc(srcU(x))}" target="_blank" rel="noopener"><span class="dd">${esc(status(x).label)}</span><span class="t">${esc(x.t)}</span><span class="o">${esc(x.o || x.tag)} · ${x.e?md(x.e)+" 마감":""}</span></a>`).join("")
+    : '<p class="empty" style="flex:1">7일 안에 마감되는 항목이 없어요.</p>';
+  $("srcList").innerHTML = Object.values(S).map(v => `<li><a href="${esc(v.url)}" target="_blank" rel="noopener">${esc(v.name)}</a></li>`).join("");
+  
+    render();
+};
+$("tabJobs").addEventListener("click", () => { st.tab = "jobs"; render(); });
+$("tabPol").addEventListener("click", () => { st.tab = "pol"; render(); });
+$("q").addEventListener("input", e => { st.q = e.target.value; render(); $("q").focus(); });
+$("showDone").addEventListener("change", e => { st.done = e.target.checked; render(); });
+$("filters").addEventListener("click", e => { const b = e.target.closest(".chip"); if (!b) return; st[b.dataset.k] = b.dataset.v; render(); });
+addEventListener("claude:export", e => e.detail.setRows("#list", rows));
+fetch("data.json", {cache: "no-store"}).then(r => { if (!r.ok) throw 0; return r.json(); }).then(boot)
+  .catch(() => { $("list").innerHTML = '<p class="empty">공고를 불러오지 못했어요. 잠시 후 새로고침해 주세요.</p>'; });
+}
+</script>
+</body>
+</html>
