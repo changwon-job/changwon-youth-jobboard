@@ -87,6 +87,14 @@
   "lepopark": {
    "name": "창원레포츠파크 채용",
    "url": "https://www.lepopark.or.kr/post/recruit/"
+  },
+  "yw": {
+   "name": "청년일경험포털",
+   "url": "https://yw.work24.go.kr/main.do"
+  },
+  "db2030": {
+   "name": "청년인재DB 청년인턴",
+   "url": "https://www.2030db.go.kr/user/youthIntern/selectYouthInternList.do"
   }
  },
  "jobs": [
@@ -372,7 +380,7 @@
    "o": "합천군시설관리공단",
    "w": "합천",
    "r": "경남",
-   "k": "지자체·출연",
+   "k": "청년인턴·일경험",
    "done": 1,
    "src": "clean",
    "added": "2026-12-22"
@@ -875,7 +883,7 @@
    "o": "창원레포츠파크",
    "w": "창원",
    "r": "창원",
-   "k": "지자체·출연",
+   "k": "청년인턴·일경험",
    "done": 1,
    "src": "lepopark",
    "added": "2026-12-22"
@@ -885,7 +893,7 @@
    "o": "대한무역투자진흥공사",
    "w": "서울 외 13곳(경남 포함)",
    "r": "경남",
-   "k": "공공기관",
+   "k": "청년인턴·일경험",
    "e": "2026-12-30",
    "src": "alio",
    "added": "2026-12-22"
