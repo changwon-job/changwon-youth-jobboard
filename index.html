@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>창원청년JOB보드</title>
-<meta name="claude:search" content="창원·경남 지역 채용공고와 청년정책을 한곳에 모아 매일 새로 보여 주는 청년용 일자리 게시판으로, 비공식 시범 운영 페이지입니다. 지역·분야로 거르고 검색하며, 마감이 가까운 공고를 D-day로 먼저 보여 줍니다. 파란 머리 띠 아래 카드 목록이 이어지는 잡보드, 채용 게시판 형태입니다.">
+<meta name="claude:search" content="창원·경남 지역 공공기관 채용공고와 청년정책을 한곳에 모아 매일 새로 보여 주는 청년용 일자리 게시판으로, 비공식 시범 운영 페이지입니다. 지역·분야로 거르고 검색하며, 마감이 가까운 공고를 D-day로 먼저 보여 줍니다. 파란 머리 띠 아래 카드 목록이 이어지는 잡보드, 채용 게시판 형태입니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -39,7 +39,7 @@ header .unoff{font-size:14px;margin-top:6px;color:#fff;opacity:.9}
 <header>
   <div class="wrap">
     <div class="top"><h1>창원청년JOB보드</h1><span class="proto"><b>비공식 시범 운영</b> · <span id="upd">불러오는 중…</span></span></div>
-    <p>창원·경남 채용공고와 청년정책을 매일 아침 한곳에 모았어요. 청년인턴·공공기관·공무원 공고도 놓치지 마세요.</p>
+    <p>창원·경남 공공기관 채용공고와 청년정책을 매일 아침 한곳에 모았어요. 청년인턴·공공기관·공무원 공고도 놓치지 마세요.</p>
     <p class="unoff">이 페이지는 공공기관의 공식 사이트가 아닌 비공식 시범 운영 페이지입니다.</p>
     <div class="stats">
       <div class="stat"><b id="nOpen">0</b><span>접수 중·예정 공고</span></div>
@@ -117,7 +117,7 @@ header .unoff{font-size:14px;margin-top:6px;color:#fff;opacity:.9}
 .empty{padding:30px;text-align:center;color:var(--mut);background:var(--card);border-radius:16px}
 </style>
 <main class="list wrap">
-  <h2 id="listH">채용공고</h2>
+  <h2 id="listH">공공기관 채용공고</h2>
   <p class="meta" id="count"></p>
   <div class="grid" id="list"><p class="empty">공고를 불러오는 중이에요…</p></div>
 </main>
@@ -207,7 +207,7 @@ const render = () => {
                .sort((a,b) => (a.done?1:0)-(b.done?1:0) || (a.r==="창원"?0:1)-(b.r==="창원"?0:1) || byDeadline(a,b));
     n = L.length; html = L.map(jobCard).join("");
     rows = L.map(x => ({구분:"채용", 제목:x.t, 기관:x.o, 근무지:x.w, 마감:x.e||"", 상태:status(x).label, 원문:srcU(x)}));
-    $("listH").textContent = "채용공고";
+    $("listH").textContent = "공공기관 채용공고";
     $("count").textContent = `${n}건 · 창원 공고를 먼저, 그다음 마감이 가까운 순서로 보여 줘요`;
   } else {
     const L = P.filter(x => status(x).open && (st.region==="전체"||x.r===st.region) && match(x,["t","who","what","tag"])).sort(byDeadline);
